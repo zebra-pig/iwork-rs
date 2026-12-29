@@ -4688,6 +4688,32 @@ by-bullet-group text build would put its range. That part is a reading of the
 schema; the fixture's chunks are all single-stage, so it has still not been
 watched doing anything interesting.
 
+#### What another corpus adds
+
+cupertino-files (den-frie-vilje/cupertino-files) has decks with builds Keynote
+15.4 authored from the Animate inspector and returned, and has had Keynote play
+builds it wrote. *Inferred* here, every line — no fixture of this corpus has
+them:
+
+- **Field 17 is `ChartRotation3D`** in the 16.0 schema's names, which is why it
+  is `60` on a build that has nothing to do with charts: a default.
+- **By paragraph** is `delivery` = `"By Paragraph"` (display strings, in English
+  whatever the system language), the same attributes **without**
+  `custom_textDelivery` and `custom_deliveryOption`, `chunk_id_seed` = the
+  number of paragraphs, and **one chunk per paragraph**, each with
+  `build_chunk_identifier.build_chunk_id` counting from 1.
+- **A Move action** is `animation_type` `"Action"`, effect
+  `apple:action-motion-path`, `action_acceleration` (13) = 3 (`kEaseBoth`), no
+  delivery pair, and `action_motionPathSource` (22) holding an editable bezier
+  of one open subpath with two sharp nodes — the origin and the displacement,
+  each node's control points on the node — with the path's size beside it.
+  Keynote 15.4 played one written that way.
+- **An Appear build-in is `apple:bc-appear`** with `animation_type` `"In"`, so
+  that identifier is Appear and Disappear both, told apart by the type.
+- **`apple:dissolve` plays as a build too.** A build-in written with the
+  transition's identifier dissolved on the click in Keynote 15.1.1 and 15.4, so
+  the two enumerations overlap at least there.
+
 #### Writing one
 
 Two objects and two lists: the `KN.BuildArchive` goes in the slide's `builds`
