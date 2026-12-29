@@ -6,6 +6,15 @@ bytes nobody has watched being read.
 
 ## 0.4.1 — unreleased
 
+### Fixed
+
+- **A build this crate added could not be reordered in Keynote.** Its chunk
+  named the build by one UUID and the component's object-UUID map gave the
+  build another. They are the same UUID now. The rule is cupertino-files'
+  measurement on Keynote 15.4 (a build whose chunk UUID the map lacks is shown
+  in Build Order and will not drag); the fix is asserted structurally here and
+  has not been dragged in the app.
+
 ## 0.4.0 — 2026-10-08
 
 **One way to do each thing.** What 0.3 deprecated is gone, not kept.
