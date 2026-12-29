@@ -1722,9 +1722,28 @@ Field 1's wire type is the discriminator.
 `FormulaPredicatePrePivotArchive` (legacy): `1 formula`, `2 predicate_type`,
 `3/4 qualifier1/2`, `5/6/7 param_index1/2/0`.
 
-`predicate_type` codes are **not named here**. Apple publishes none, and this
-crate has four values from one document: 7 and 9 against a number, 36 against a
-string, 37 in a filter. Naming the rest would be a guess.
+`predicate_type` codes are **not measured here** beyond four values from one
+document: 7 and 9 against a number, 36 against a string, 37 in a filter. Apple
+publishes none. cupertino-files has the filter menu whole, from documents in
+which Numbers authored each condition on its own column, and
+`table::predicate_name` carries that table. *Inferred* — another project's
+measurement, agreeing with this one on 7 and 9:
+
+| Codes | Conditions |
+|---|---|
+| 1–4, 61, 62 | starts with, ends with, contains, does not contain, does not start with, does not end with |
+| 36, 37 | text is, is not |
+| 5–10 | `=`, `≠`, `>`, `≥`, `<`, `≤` |
+| 11, 12, 13, 32 | above average, below average, between, not between |
+| 15, 16 | is a duplicate, is unique |
+| 30, 31 | in the top, in the bottom — `qualifier1` 10 values, 9 percent |
+| 34, 35 | is blank, is not blank |
+| 17–29, 33 | dates: today, yesterday, tomorrow, is, before, after, in the range, in the next, in the last, exactly, before / after / between relative points, in this — unit in `qualifier1` (2 day, 3 week, 4 month, 5 year, 8 quarter), direction in `qualifier2` (6 ago, 7 from now) |
+| 38–44 | durations: `=`, `≠`, `>`, `≥`, `<`, `≤`, between |
+| 55, 56 | checkbox is checked, is not checked |
+
+One thing to settle against `numbers-rules.numbers`: `table.rs` describes its
+36 as "begins with ↑", and that table has "starts with" at 1 and "is" at 36.
 
 The `1 double` immediate (and the same field on a category group's value) is an
 IEEE `double`, and its **fraction is kept**: a threshold of `2.5` reads back as

@@ -6,6 +6,15 @@ bytes nobody has watched being read.
 
 ## 0.4.1 — unreleased
 
+### Added
+
+- `table::predicate_name(kind)` — what the condition menu calls a filter or
+  highlighting rule's `predicate_type`: 47 codes, from cupertino-files'
+  measurement of documents in which Numbers authored each filter condition.
+  It agrees with the two codes this crate established (7, 9). Read-only, and
+  *Inferred* until a fixture here carries the rest; FORMAT.md §5 has the table
+  and one disagreement to settle (36).
+
 ## 0.4.0 — 2026-10-08
 
 **One way to do each thing.** What 0.3 deprecated is gone, not kept.
