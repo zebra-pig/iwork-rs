@@ -452,8 +452,9 @@ pub fn assign_identity(
     let identity = NewIdentity {
         share_uuid: document_uuid.clone(),
         private_uuid: uuid(),
-        // The generation the original carried, kept: every document in this
-        // corpus is at 0, and nothing here has watched Pages raise it.
+        // The generation the original carried, kept. This corpus is at 0
+        // throughout; documents elsewhere are not (a 2018 Keynote deck in
+        // cupertino-files' fixtures carries 463).
         revision: format!("{}::{version_uuid}", generation(&properties)),
         stable_document_uuid: match lineage {
             Lineage::Kept => properties.stable_document_uuid.clone(),
@@ -471,10 +472,14 @@ pub fn assign_identity(
     }
     raw.set(key::DOCUMENT_UUID, Plist::String(document_uuid.clone()));
     raw.set(key::SHARE_UUID, Plist::String(identity.share_uuid.clone()));
-    raw.set(
-        key::PRIVATE_UUID,
-        Plist::String(identity.private_uuid.clone()),
-    );
+    // Documents from before `privateUUID` existed (six-key plists, format
+    // 3.x) have none, and a copy of one is not given a key its era never had.
+    if raw.get(key::PRIVATE_UUID).is_some() {
+        raw.set(
+            key::PRIVATE_UUID,
+            Plist::String(identity.private_uuid.clone()),
+        );
+    }
     raw.set(key::VERSION_UUID, Plist::String(version_uuid));
     raw.set(key::REVISION, Plist::String(identity.revision.clone()));
     match lineage {
@@ -525,10 +530,14 @@ pub fn write_identity(package: &mut crate::Package, kind: Kind) -> NewIdentity {
         key::STABLE_DOCUMENT_UUID,
         Plist::String(document_uuid.clone()),
     );
-    raw.set(
-        key::PRIVATE_UUID,
-        Plist::String(identity.private_uuid.clone()),
-    );
+    // Documents from before `privateUUID` existed (six-key plists, format
+    // 3.x) have none, and a copy of one is not given a key its era never had.
+    if raw.get(key::PRIVATE_UUID).is_some() {
+        raw.set(
+            key::PRIVATE_UUID,
+            Plist::String(identity.private_uuid.clone()),
+        );
+    }
     raw.set(key::VERSION_UUID, Plist::String(version_uuid));
     raw.set(key::REVISION, Plist::String(identity.revision.clone()));
     raw.set(
@@ -645,6 +654,53 @@ mod tests {
         fill_from_clock(&mut a);
         fill_from_clock(&mut b);
         assert_ne!(a, b);
+    }
+
+    /// An older document: six keys, no `privateUUID`, and a generation that
+    /// is not 0. The shape is `tika-testKeynote2018.key` in cupertino-files'
+    /// fixtures (den-frie-vilje/cupertino-files), where 12 of 80 documents
+    /// carry these six keys.
+    #[test]
+    fn an_older_identity_keeps_its_key_set_and_its_generation() {
+        let original = Plist::Dictionary(vec![
+            (
+                key::REVISION.into(),
+                Plist::String("463::9034BE2E-07F5-4547-8FE5-B576862529B5".into()),
+            ),
+            (
+                key::DOCUMENT_UUID.into(),
+                Plist::String("25578022-75EE-41AB-831C-48D4A86E704D".into()),
+            ),
+            (
+                key::SHARE_UUID.into(),
+                Plist::String("25578022-75EE-41AB-831C-48D4A86E704D".into()),
+            ),
+            (
+                key::VERSION_UUID.into(),
+                Plist::String("F82E4666-64B3-41D6-B8CF-C1DA449840F0".into()),
+            ),
+            (key::IS_MULTI_PAGE.into(), Plist::Bool(false)),
+            (
+                key::FILE_FORMAT_VERSION.into(),
+                Plist::String("3.2.13".into()),
+            ),
+        ]);
+        let mut package = crate::Package::default();
+        package.set(PROPERTIES, crate::plist::write(&original));
+        package.set(
+            DOCUMENT_IDENTIFIER,
+            b"25578022-75EE-41AB-831C-48D4A86E704D".to_vec(),
+        );
+
+        assign_new_identity(&mut package).unwrap();
+        let after = Properties::read(&package).unwrap().unwrap();
+
+        assert_eq!(after.raw.keys(), original.keys(), "no key is added");
+        assert_eq!(
+            after.revision,
+            Some(format!("463::{}", after.version_uuid.clone().unwrap())),
+            "the generation is the original's"
+        );
     }
 
     /// The rule the app was measured performing: four UUIDs change, the stable
