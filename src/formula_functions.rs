@@ -3,6 +3,11 @@
 // checked against this corpus: every id a fixture uses resolves to the name the
 // app prints for it. See `FORMAT.md` §9 and `tests/formulas.rs`.
 //
+// Ids 374-391 are the functions Numbers 15.4 and 16.0 register beyond that
+// map, from cupertino-files' harvest of the registration code in the apps'
+// TSTables framework (den-frie-vilje/cupertino-files, `function-names.ts`).
+// The two tables agree on all 345 ids they share. No fixture here uses one.
+//
 // Sorted by id so lookup is a binary search.
 const FUNCTIONS: &[(u32, &str)] = &[
     (1, "ABS"), (2, "ACCRINT"), (3, "ACCRINTM"), (4, "ACOS"),
@@ -91,5 +96,9 @@ const FUNCTIONS: &[(u32, &str)] = &[
     (361, "MMULT"), (362, "MUNIT"), (363, "LET"), (364, "LAMBDA"),
     (365, "MAKEARRAY"), (366, "MAP"), (367, "REDUCE"), (368, "SCAN"),
     (369, "BYROW"), (370, "BYCOL"), (371, "ISOMITTED"), (372, "LAMBDA.APPLY"),
-    (373, "ISNUMBERORDATE"),
+    (373, "ISNUMBERORDATE"), (374, "ACOT"), (375, "ACOTH"), (376, "COT"),
+    (377, "COTH"), (378, "CSC"), (379, "CSCH"), (380, "SEC"),
+    (381, "SECH"), (382, "XOR"), (383, "COMBINA"), (384, "GAMMA"),
+    (385, "PHI"), (386, "FISHER"), (387, "FISHERINV"), (388, "PERMUTATIONA"),
+    (389, "DAYS"), (390, "PEARSON"), (391, "RSQ"),
 ];

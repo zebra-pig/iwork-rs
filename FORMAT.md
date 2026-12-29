@@ -3440,6 +3440,11 @@ prints `(null)` too and matches the app exactly. **175** is the same kind of
 hole and appears only inside `TN.ChartMediatorArchive`, wrapping each of a
 chart's operands; it has no name to give it either.
 
+The table ends at **391**. Ids 374–391 (`ACOT` … `RSQ`, eighteen functions) are
+later than the map this crate started from; cupertino-files read them from the
+registration code in TSTables, in 15.4 and 16.0 alike, where 175 and 337 are
+absent too. *Inferred* here: no fixture uses one.
+
 ### What is not printed the way the app prints it
 
 A pivot cell's formula is a `CATEGORY_REF_NODE` (66) carrying a
