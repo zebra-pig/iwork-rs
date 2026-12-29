@@ -4705,9 +4705,20 @@ anything else is passed through on trust.
 
 **Two things are written because the app writes them and neither has been
 measured**: the attributes' field 17, which is `60` on all eight builds, and the
-chunk's 6, 7 and 8 — a flag and a pair of UUIDs. They are reproduced in the
-app's shape with derived identities, and nothing here pretends to know what they
-mean. A build whose drawable the slide does not own is refused: it animates
+chunk's 6, a flag.
+
+**The chunk's 7 and 8 are the build's UUID**, and the app finds a chunk's build
+through them: 8 is `build_id`, 7 is `build_chunk_identifier` — `{1: that UUID,
+2: the chunk's index in the build}` — and the UUID is the one the slide
+component's `object_uuid_map_entries` gives the `KN.BuildArchive`. *Inferred*,
+from cupertino-files' measurement on Keynote 15.4: a build whose chunk named a
+UUID the map did not have was shown in Build Order and could not be dragged; the
+app's save gave the build a fresh map UUID and left the chunk as it was; once
+the two agreed, the build moved. Their corpus has a map entry for every
+app-written build (18 of 18). This crate wrote two different UUIDs until 0.4.1.
+
+**Build Order is list order**: the order of the slide's `builds` (2) and
+`buildChunks` (43), chunks staying with their build. Same source. A build whose drawable the slide does not own is refused: it animates
 nothing, and says nothing about it either.
 
 Keynote opened a deck with a build this crate wrote on a text box this crate

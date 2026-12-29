@@ -2767,6 +2767,39 @@ mod tests {
         assert_eq!(track.volume, 0.5);
     }
 
+    /// The chunk names its build by the UUID the object-UUID map has for it.
+    #[test]
+    fn a_new_build_is_named_by_the_uuid_the_map_gives_it() {
+        let mut doc = crate::Document::new(crate::Kind::Keynote).unwrap();
+        let shape = doc
+            .slide_mut(0)
+            .unwrap()
+            .add(
+                crate::TextBox::new("Baut sich auf")
+                    .at(100.0, 100.0)
+                    .size(600.0, 120.0),
+            )
+            .unwrap()
+            .get();
+        let slide = doc.slides()[0].identifier;
+        let build = add_build(&mut doc, slide, shape, &BuildEdit::default()).unwrap();
+
+        let mapped = object_map_uuid(&doc, build).expect("the build has a map entry");
+        let chunk = doc.slides()[0].build_chunks[0].identifier;
+        let archive = doc.archive(chunk).unwrap();
+        let halves = |raw: &[u8]| {
+            let uuid = Message::decode(raw).unwrap();
+            (uuid.varint(1).unwrap(), uuid.varint(2).unwrap())
+        };
+        assert_eq!(halves(archive.bytes(8).unwrap()), mapped, "build_id");
+        let identifier = Message::decode(archive.bytes(7).unwrap()).unwrap();
+        assert_eq!(
+            halves(identifier.bytes(1).unwrap()),
+            mapped,
+            "build_chunk_identifier"
+        );
+    }
+
     /// A build is decoded from the schema and has never been seen; what this
     /// asserts is that the decode does not invent one. An empty archive is a
     /// build with no drawable, no delivery and no effect — not a panic, and not
@@ -3077,10 +3110,9 @@ const BUILD_ON_CLICK: u64 = 1;
 ///
 /// Two fields are written because `keynote-builds.key` has them and **neither
 /// has been measured**: the build attributes' field 17 (`60`) and the chunk's
-/// fields 6, 7 and 8, a flag and a pair of UUIDs. They are reproduced in the
-/// shape the app wrote them, with the UUIDs derived from the chunk's own
-/// identifier the way every other identity here is. Nothing pretends to know
-/// what they mean.
+/// field 6, a flag. The chunk's 7 and 8 are the build's UUID — the one the
+/// component's object-UUID map gives the build, which is how the app finds a
+/// chunk's build. See [`chunk_archive`].
 ///
 /// The effect is an identifier of the **build** enumeration, not the
 /// transition one — `"apple:dissolve character"` rather than `"apple:dissolve"`
@@ -3128,9 +3160,19 @@ pub(crate) fn add_build(
         slide,
         chunk,
         TYPE_BUILD_CHUNK,
-        &chunk_archive(build, edit, chunk),
+        &chunk_archive(build, edit, (0, 0)),
     )?;
     grow.finish()?;
+
+    // The chunk names its build by UUID, and the app resolves that UUID
+    // through the component's object-UUID map. `finish` has just given the
+    // build its entry there, so the chunk is rewritten to say the same one.
+    let uuid = object_map_uuid(document, build).ok_or_else(|| {
+        Error::Format(format!(
+            "build {build} was given no object UUID to be named by"
+        ))
+    })?;
+    document.set_archive_of(chunk, &chunk_archive(build, edit, uuid))?;
 
     archive.append_in_order(
         slide_field::BUILDS,
@@ -3190,18 +3232,44 @@ fn build_archive(drawable: u64, effect: &str, edit: &BuildEdit, seed: u64) -> Me
     ])
 }
 
+/// The UUID a component's `object_uuid_map_entries` (11) gives one object.
+fn object_map_uuid(document: &crate::Document, object: u64) -> Option<(u64, u64)> {
+    let metadata = document
+        .objects()
+        .find(|(_, o)| o.message_type() == crate::TYPE_PACKAGE_METADATA)
+        .and_then(|(_, o)| Message::decode(o.payload()).ok())?;
+    for component in metadata.all(3) {
+        let Value::Bytes(raw) = component else {
+            continue;
+        };
+        let Ok(info) = Message::decode(raw) else {
+            continue;
+        };
+        for entry in info.all(11) {
+            let Value::Bytes(raw) = entry else { continue };
+            let Ok(entry) = Message::decode(raw) else {
+                continue;
+            };
+            if entry.varint(1) != Some(object) {
+                continue;
+            }
+            let uuid = Message::decode(entry.bytes(2)?).ok()?;
+            return Some((uuid.varint(1)?, uuid.varint(2)?));
+        }
+    }
+    None
+}
+
 /// `KN.BuildChunkArchive` — when the build plays.
-fn chunk_archive(build: u64, edit: &BuildEdit, seed: u64) -> Message {
+///
+/// `uuid` is the build's own, from the object-UUID map: fields 7
+/// (`build_chunk_identifier`) and 8 (`build_id`) both carry it. A chunk whose
+/// UUID the map does not have is shown in Build Order and cannot be dragged —
+/// measured by cupertino-files on Keynote 15.4, which gave such a build a fresh
+/// map UUID on save and left the chunk naming the old one.
+fn chunk_archive(build: u64, edit: &BuildEdit, uuid: (u64, u64)) -> Message {
     use crate::create::{double, message, nested, reference, varint};
-    let uuid = || {
-        vec![
-            varint(1, transition_seed(seed).wrapping_mul(0x9E37_79B9_7F4A_7C15)),
-            varint(
-                2,
-                transition_seed(seed ^ 1).wrapping_mul(0xD1B5_4A32_D192_ED03),
-            ),
-        ]
-    };
+    let uuid = || vec![varint(1, uuid.0), varint(2, uuid.1)];
     message(vec![
         reference(build_field::CHUNK_BUILD, build),
         double(build_field::CHUNK_DELAY, edit.delay.unwrap_or(0.0)),
@@ -3210,8 +3278,8 @@ fn chunk_archive(build: u64, edit: &BuildEdit, seed: u64) -> Message {
             edit.duration.unwrap_or(DEFAULT_BUILD_DURATION),
         ),
         varint(build_field::CHUNK_AUTOMATIC, 0),
-        // 6, 7 and 8 are the app's and are unmeasured; the shape is the
-        // fixture's and the identities are derived, as every identity here is.
+        // 6 is the app's and unmeasured; 7 is `{1: the build's UUID, 2: the
+        // chunk's index in the build}` and 8 the build's UUID again.
         varint(build_field::CHUNK_REFERENT, 1),
         nested(7, vec![nested(1, uuid()), varint(2, 1)]),
         nested(8, uuid()),
