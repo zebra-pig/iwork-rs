@@ -3915,7 +3915,16 @@ orphans, and produces 443 bytes where Pages produces 525. *Confirmed* by
 ### The five UUIDs, and which one a copy keeps
 
 `Properties.plist` has ten keys in every document in the corpus and in all 901
-templates, and no eleventh anywhere:
+templates, and no eleventh anywhere. **That is this corpus, which is all
+15.3.1's writing; the key set is older than that and has changed.** Measured
+across the 80 fixtures of cupertino-files (den-frie-vilje/cupertino-files),
+which span 2013 to 16.0: 46 carry these ten; 14, at formats 14.4.1 and 26.0.0,
+carry nine, with the two remote-data booleans merged into
+`hasExternalReferenceOrMissingOrUnmaterializedRemoteData`; 12 older ones carry
+six (no `privateUUID`, no `stableDocumentUUID`, neither boolean); one adds
+`language` and `locale`. `shareUUID == documentUUID` and
+`DocumentIdentifier == documentUUID` hold in all 80. So a writer changes the
+keys a file has and adds none:
 
 | Key | Type | What it is |
 |---|---|---|
@@ -3924,7 +3933,7 @@ templates, and no eleventh anywhere:
 | `stableDocumentUUID` | string | the **lineage** — what this file was copied from |
 | `privateUUID` | string | |
 | `versionUUID` | string | this *save* |
-| `revision` | string | `"<generation>::<versionUUID>"`; the generation is 0 everywhere |
+| `revision` | string | `"<generation>::<versionUUID>"`; the generation is 0 everywhere here, and 463 in one 2018 Keynote deck of that corpus |
 | `fileFormatVersion` | string | `26.3.1` in 15.3.1's output |
 | `isMultiPage` | bool | |
 | `hasExternalReferenceOrMissingData` | bool | |
