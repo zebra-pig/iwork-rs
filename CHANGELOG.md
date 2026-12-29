@@ -6,6 +6,15 @@ bytes nobody has watched being read.
 
 ## 0.4.1 — unreleased
 
+### Fixed
+
+- `save_as_new` no longer adds a `privateUUID` to a document whose
+  `Properties.plist` has none. Established on cupertino-files' corpus, where
+  12 of 80 documents (format 3.x) carry six keys; FORMAT.md §11 now says the
+  key set varies by era and that the revision generation is not always 0.
+  Not opened in an app: the change is that a key is left out, as the original
+  had it.
+
 ## 0.4.0 — 2026-10-08
 
 **One way to do each thing.** What 0.3 deprecated is gone, not kept.
