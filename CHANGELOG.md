@@ -6,6 +6,15 @@ bytes nobody has watched being read.
 
 ## 0.4.1 — unreleased
 
+### Added
+
+- **Eighteen function names**, ids 374–391: `ACOT`, `ACOTH`, `COT`, `COTH`,
+  `CSC`, `CSCH`, `SEC`, `SECH`, `XOR`, `COMBINA`, `GAMMA`, `PHI`, `FISHER`,
+  `FISHERINV`, `PERMUTATIONA`, `DAYS`, `PEARSON`, `RSQ`. From cupertino-files'
+  reading of the apps' own registry (Numbers 15.4 and 16.0), which agrees with
+  this table on every id the two share. Not watched in the app here: no
+  fixture carries one of them.
+
 ## 0.4.0 — 2026-10-08
 
 **One way to do each thing.** What 0.3 deprecated is gone, not kept.

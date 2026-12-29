@@ -1863,6 +1863,15 @@ pub fn parse_a1(text: &str) -> Option<(usize, usize)> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn the_function_table_reaches_the_newest_ids() {
+        assert_eq!(function_name(382), Some("XOR"));
+        assert_eq!(function_name(391), Some("RSQ"));
+        assert_eq!(function_index("days"), Some(389));
+        assert_eq!(function_name(392), None);
+        assert_eq!(function_name(175), None, "the chart wrapper has no name");
+    }
+
     fn node_of(fields: &[(u32, Value)]) -> Node {
         let mut message = Message::default();
         for (number, value) in fields {
