@@ -3846,6 +3846,72 @@ pub fn predicate_text(
     Some(formula.text(at))
 }
 
+/// What the app's condition menu calls a `predicate_type`, where known.
+///
+/// **Not this crate's measurement.** The table is cupertino-files'
+/// (den-frie-vilje/cupertino-files, `PREDICATE_TYPE_CONDITIONS`), read from
+/// documents in which Numbers authored each condition of the filter menu on a
+/// column of its own; conditional highlighting shares the codes. It agrees
+/// with the two this crate established itself, 7 and 9. A code outside it is
+/// `None` rather than a guess, and nothing here writes by name.
+///
+/// Three families need a qualifier to be read in full: "in the top" and "in
+/// the bottom" take `qualifier1` 10 for values and 9 for percent; the date
+/// conditions over a unit take `qualifier1` 2 day, 3 week, 4 month, 5 year,
+/// 8 quarter, and `qualifier2` 6 ago, 7 from now.
+pub fn predicate_name(kind: i64) -> Option<&'static str> {
+    Some(match kind {
+        1 => "starts with",
+        2 => "ends with",
+        3 => "contains",
+        4 => "does not contain",
+        5 => "equal to",
+        6 => "not equal to",
+        7 => "greater than",
+        8 => "greater than or equal to",
+        9 => "less than",
+        10 => "less than or equal to",
+        11 => "above average",
+        12 => "below average",
+        13 => "between",
+        15 => "is a duplicate",
+        16 => "is unique",
+        17 => "date is today",
+        18 => "date is yesterday",
+        19 => "date is tomorrow",
+        20 => "date is",
+        21 => "date is before",
+        22 => "date is after",
+        23 => "date is in the range",
+        24 => "date is in the next",
+        25 => "date is in the last",
+        26 => "date is exactly",
+        27 => "date is before (relative)",
+        28 => "date is after (relative)",
+        29 => "date is between (relative)",
+        30 => "in the top",
+        31 => "in the bottom",
+        32 => "not between",
+        33 => "date is in this",
+        34 => "is blank",
+        35 => "is not blank",
+        36 => "is",
+        37 => "is not",
+        38 => "duration equal to",
+        39 => "duration not equal to",
+        40 => "duration greater than",
+        41 => "duration greater than or equal to",
+        42 => "duration less than",
+        43 => "duration less than or equal to",
+        44 => "duration between",
+        55 => "is checked",
+        56 => "is not checked",
+        61 => "does not start with",
+        62 => "does not end with",
+        _ => return None,
+    })
+}
+
 /// `TSK.CustomFormatListArchive` — every named cell format in the document.
 pub const TYPE_CUSTOM_FORMAT_LIST: u32 = 222;
 
@@ -3923,6 +3989,20 @@ pub(crate) fn resolve_rich_text(document: &crate::Document, table: &mut TableInf
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The two codes this crate measured agree with the borrowed table, and a
+    /// code outside it has no name.
+    #[test]
+    fn predicate_names_cover_the_measured_codes_and_nothing_else() {
+        assert_eq!(predicate_name(7), Some("greater than"));
+        assert_eq!(predicate_name(9), Some("less than"));
+        for kind in NUMERIC_PREDICATES {
+            assert!(predicate_name(kind).is_some());
+        }
+        assert_eq!(predicate_name(14), None, "a hole in the menu's codes");
+        assert_eq!(predicate_name(0), None);
+        assert_eq!(predicate_name(63), None);
+    }
 
     /// The empty cell: twelve bytes, version 5, no flags. This is the byte
     /// string a fresh table is made of.
